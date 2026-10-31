@@ -1,0 +1,6 @@
+# Send only source files and build instructions, excluding binaries and secrets.
+*
+!*.c
+!*.h
+!compile.sh
+!Dockerfile
