@@ -1,5 +1,6 @@
 #include "http.h"
 #include "config.h"
+#include "logging.h"
 #include <arpa/inet.h>
 #include <errno.h>
 #include <signal.h>
@@ -72,9 +73,12 @@ int serve(unsigned short port)
         setsockopt(client, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout));
 
         /* 7. Read the headers and bounded body before dispatching the request. */
+        logging_begin();
         char request[REQUEST_BUFFER_SIZE + CACHE_VALUE_MAX + 1];
-        if (read_request(client, request))
+        if (read_request(client, request)) {
+            logging_request(request);
             handle_request(client, request);
+        }
 
         /*
         
@@ -82,5 +86,6 @@ int serve(unsigned short port)
         
         */
         close(client);
+        logging_end();
     }
 }

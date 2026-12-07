@@ -17,6 +17,10 @@ void handle_request(int client, char *request)
         reply(client, 400, "Bad Request", "{\"error\":\"bad request\"}");
         return;
     }
+    if (strncmp(path, "/books?", 7) == 0) {
+        handle_books_search(client, method, path + 7);
+        return;
+    }
     if (strcmp(path, "/books") == 0 || strncmp(path, "/books/", 7) == 0) {
         handle_books(client, method, path[6] == '/' ? path + 7 : NULL, body ? body + 4 : NULL);
         return;

@@ -1,4 +1,5 @@
 #include "http.h"
+#include "logging.h"
 #include <errno.h>
 #include <stdio.h>
 #include <string.h>
@@ -25,6 +26,7 @@ static void respond(int client, int status, const char *reason,
         "Content-Length: %zu\r\nConnection: close\r\n%s\r\n",
         status, reason, strlen(body), extra);
     if (length < 0 || (size_t)length >= sizeof(header)) return;
+    logging_response(status);
     if (send_all(client, header, (size_t)length) == 0)
         send_all(client, body, strlen(body));
 }

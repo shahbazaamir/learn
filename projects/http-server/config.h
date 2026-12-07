@@ -18,5 +18,8 @@
 #define POSTGRES_TIMEOUT_MS 3000
 #define POSTGRES_JSON_SIZE 65536
 #define BOOKS_LIST_LIMIT 100
+#define BOOKS_DB_FILE "data/books.sqlite"
+#define BOOKS_JSON_SIZE 65536
+#define SQLITE_BUSY_TIMEOUT_MS 2000
 
 #endif

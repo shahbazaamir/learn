@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import store from './store/store.js';
 import { EmployeesProvider } from './context/EmployeesContext.jsx';
+import { initGA } from './analytics.js';
 import Home from './Home.jsx';
 import HomePage from './pages/HomePage.jsx';
 import Address from './pages/Address.jsx';
@@ -17,6 +18,10 @@ import ProductSearchPage from './pages/ProductSearchPage.jsx';
 import ProductActionsPage from './pages/ProductActionsPage.jsx';
 import VideoPage from './pages/VideoPage.jsx';
 import HLSVideoPage from './pages/HLSVideoPage.jsx';
+
+// Initialise GA4 once before the app renders.
+// Set VITE_GA_MEASUREMENT_ID=G-XXXXXXXXXX in your .env file.
+initGA();
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

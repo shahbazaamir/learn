@@ -11,3 +11,15 @@ Currently, two official plugins are available:
 ### API List 
 
 - Countries : https://documenter.getpostman.com/view/1134062/T1LJjU52#c9fb9f68-d797-443b-8e05-c111db8c8163
+
+
+### Books 
+
+
+https://openlibrary.org/search.json?title=The+Great+Gatsby
+
+https://openlibrary.org/search.json?q=the+lord+of+the+rings
+https://openlibrary.org/search.json?title=the+lord+of+the+rings
+https://openlibrary.org/search.json?author=tolkien&sort=new
+https://openlibrary.org/search.json?q=the+lord+of+the+rings&page=2
+https://openlibrary.org/search/authors.json?q=twain

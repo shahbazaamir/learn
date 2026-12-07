@@ -27,10 +27,19 @@ uv pip install notebook
 ### Run Jupyter Notebook  
 
  - export all 
- ```shell
- ../.env/all.txt
- ```
- 
+```shell
+source .env/setenv.sh
+
+```
+ - verify
+
+```
+echo $JAVA_HOME
+echo $ORACLE_OCID
+echo $DB_NAME
+
+```
+- run notebook
 
 ```shell
 
@@ -43,4 +52,4 @@ env PYTHONPATH="/Users/zainabfirdaus/git/learn/python3:$PYTHONPATH" jupyter note
 Run local AI agent
 ```shell
 ollama launch opencode --model qwen3:8b
-```
+``` 

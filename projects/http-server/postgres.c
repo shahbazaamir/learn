@@ -1,6 +1,7 @@
 #define _POSIX_C_SOURCE 200809L
 #include "config.h"
 #include "postgres.h"
+#include "logging.h"
 #include <errno.h>
 #include <signal.h>
 #include <stdio.h>
@@ -23,6 +24,8 @@ int postgres_query(const char *sql, const char *id, const char *body,
     /* Temporary streams avoid pipe deadlocks when sending SQL and collecting JSON. */
     FILE *input = tmpfile(), *output = tmpfile(), *errors = tmpfile();
     int result = 503, status;
+    char message[2048] = {0};
+    const char *failure = "psql could not start or temporary-file I/O failed";
     if (!input || !output || !errors) goto cleanup;
     char id_argument[32], body_argument[CACHE_VALUE_MAX + 6];
     int n = snprintf(id_argument, sizeof(id_argument), "id=%s", id ? id : "");
@@ -42,8 +45,9 @@ int postgres_query(const char *sql, const char *id, const char *body,
         /* -X ignores psqlrc; -w never prompts for a password; -f - reads the
          * trusted script from stdin, where :'id' / :'body' are safely quoted. */
         execlp(POSTGRES_CLI, POSTGRES_CLI, "-X", "-qAt", "-w",
-               "-v", "ON_ERROR_STOP=1", "-v", "VERBOSITY=sqlstate",
+               "-v", "ON_ERROR_STOP=1", "-v", "VERBOSITY=verbose",
                "-v", id_argument, "-v", body_argument, "-f", "-", (char *)NULL);
+        perror("exec psql");
         _exit(127);
     }
     if (child < 0) goto cleanup;
@@ -53,6 +57,7 @@ int postgres_query(const char *sql, const char *id, const char *body,
         if (done == child) break;
         if (done < 0) { if (errno == EINTR) continue; goto cleanup; }
         if (milliseconds() >= deadline) {
+            failure = "psql subprocess deadline exceeded";
             kill(child, SIGKILL);
             while (waitpid(child, &status, 0) < 0 && errno == EINTR) {}
             goto cleanup;
@@ -60,9 +65,9 @@ int postgres_query(const char *sql, const char *id, const char *body,
         struct timespec pause = {0, 1000000};
         nanosleep(&pause, NULL);
     }
-    if (!WIFEXITED(status)) goto cleanup;
+    if (!WIFEXITED(status)) { failure = "psql terminated by a signal"; goto cleanup; }
     if (WEXITSTATUS(status)) {
-        char message[512] = {0};
+        failure = "psql exited with an error";
         rewind(errors);
         size_t count = fread(message, 1, sizeof(message) - 1, errors);
         message[count] = 0;
@@ -78,11 +83,23 @@ int postgres_query(const char *sql, const char *id, const char *body,
     }
     rewind(output);
     size_t length = fread(json, 1, capacity - 1, output);
-    if (ferror(output) || fgetc(output) != EOF) { result = 502; goto cleanup; }
+    if (ferror(output) || fgetc(output) != EOF) {
+        failure = "PostgreSQL output read failed or JSON response exceeds buffer";
+        result = 502; goto cleanup;
+    }
     while (length && (json[length - 1] == '\n' || json[length - 1] == '\r')) --length;
     json[length] = 0;
     result = length ? 0 : 502;
+    if (!length) failure = "psql returned empty output";
 cleanup:
+    if (result) {
+        if (!*message && errors) {
+            rewind(errors);
+            size_t count = fread(message, 1, sizeof(message) - 1, errors);
+            message[count] = 0;
+        }
+        logging_backend("postgres", result, *message ? message : failure);
+    }
     if (input) fclose(input);
     if (output) fclose(output);
     if (errors) fclose(errors);

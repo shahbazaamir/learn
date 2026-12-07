@@ -1,8 +1,12 @@
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import './App.css';
+import usePageTracking from './hooks/usePageTracking';
 
 export default function Home() {
   const { pathname } = useLocation();
+
+  // Fires a GA4 page_view on every route change
+  usePageTracking();
 
   return (
     <div className="app">

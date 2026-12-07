@@ -4,3 +4,5 @@
 !*.h
 !compile.sh
 !Dockerfile
+!data/
+!data/books.sqlite
